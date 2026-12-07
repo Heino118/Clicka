@@ -1,5 +1,6 @@
-# Pioneer Clicker, Step 1: A Window and a Game Loop
-# This is Step 1. Steps 2 to 5 are on the Canvas page.
+# Pioneer Clicker, Step 2: Put Pete on the Screen
+# Replace EVERYTHING in main.py with this whole program.
+# Lines ending in NEW or CHANGED are different from Step 1.
 
 import os
 import pygame
@@ -11,11 +12,25 @@ import pygame
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 pygame.init()                                  # Start PyGame so we can use it
-screen = pygame.display.set_mode((600, 700))   # Create a 600 by 700 pixel window
-pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's title bar
+screen = pygame.display.set_mode((480, 640))   # Create a 480 by 640 pixel window
+pygame.display.set_caption("Heino's Pioneer Clicker")  # Text shown in the window's title bar
+font = pygame.font.Font(None, 48)              # Default font, size 48   # NEW
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
+# Load Pete's picture. The file is 535 x 466 pixels, too big for the window,
+# so we shrink it to 300 x 261 (same shape, just smaller).
+click_img = pygame.image.load("pete.png")                       # NEW
+click_img = pygame.transform.scale(click_img, (300, 300))         # NEW
+logo_img = pygame.image.load("Store.png")                       # NEW
+# A "rect" is a rectangle that holds the position and size of an image.
+# We use rects to know where to draw images and to detect mouse clicks.
+click_rect = click_img.get_rect(topleft=(110, 50))    # NEW: Pete sits near the top
+logo_rect = logo_img.get_rect(topleft=(55, 540))    # NEW: Logo sits at the top left
 # === MAIN GAME LOOP ===
+# === GAME VARIABLES ===
+score = 0     # How many points the player has earned               # NEW
+ppc = 1       # Points Per Click, how much each click is worth      # NEW
+cost = 100
 # This loop runs over and over until the player closes the window.
 # Each pass through the loop is called a "frame".
 running = True
@@ -24,12 +39,33 @@ while running:
     # --- Handle events (clicks, keys, closing the window) ---
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            running = False                  # Player clicked the X to close the window
+            running = False
+        
+        if event.type == pygame.MOUSEBUTTONDOWN:                    # NEW
+            # Did the player click on Pete?
+            # collidepoint checks if the mouse position is inside the rect.
+            if click_rect.collidepoint(event.pos):                  # NEW
+                score = score + ppc          # NEW: reward the player with ppc points
+                  # Player clicked the X to close the window
 
+
+            if logo_rect.collidepoint(event.pos) and score >= cost:                  # NEW
+                score -= cost
+                ppc += 1
+                cost = int(cost * 1.2)
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
-    screen.fill((255, 255, 255))             # White. Colors are (Red, Green, Blue).
+    screen.fill((22, 79, 120))             # White. Colors are (Red, Green, Blue).
 
+    # blit means "paste this image onto the screen at this position".
+    screen.blit(click_img, click_rect)                   # NEW
+
+    # font.render turns a string into a text image. Then we blit it onto the screen.
+    # The True means "smooth the edges". (0, 0, 0) is black.
+    screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 360))   # NEW
+    screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 400))   # NEW
+    screen.blit(logo_img, logo_rect)    
+    screen.blit(font.render(f"Cost: {cost}", True, (0, 0, 0)), (200, 440))   # NEW
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
 
@@ -39,5 +75,3 @@ while running:
 
 # When the loop ends, shut PyGame down cleanly.
 pygame.quit()
-
-# ----- end of Step 1 -----
